@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Watching Paint Dry — Cash McKay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #f0ede8; --surface: #faf9f7; --border: #e0dbd2;
+      --accent: #d44a1a; --accent2: #e8a020; --text: #2a2520; --text2: #6b6258;
+      --green: #3a8c4c; --radius: 18px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.10),0 1.5px 4px rgba(0,0,0,0.07);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+    .topbar{background:var(--accent);color:#fff;text-align:center;padding:10px 20px;font-size:.85rem;font-weight:700;letter-spacing:.04em;border-radius:0 0 var(--radius) var(--radius);}
+    .topbar a{color:#ffe0d0;text-decoration:underline;}
+    header{background:var(--surface);border-bottom:2px solid var(--border);padding:0 32px;position:sticky;top:0;z-index:100;}
+    .header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px;}
+    .logo{display:flex;align-items:center;gap:12px;cursor:pointer;}
+    .logo-icon{width:44px;height:44px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;}
+    .logo-text{font-size:1.35rem;font-weight:900;color:var(--text);line-height:1.15;}
+    .logo-text span{color:var(--accent);}
+    .logo-sub{font-size:.7rem;font-weight:600;color:var(--text2);letter-spacing:.06em;text-transform:uppercase;}
+    nav{display:flex;gap:4px;}
+    nav a{text-decoration:none;padding:7px 14px;border-radius:10px;font-size:.88rem;font-weight:700;color:var(--text2);transition:background .15s,color .15s;cursor:pointer;border:1.5px solid transparent;}
+    nav a:hover,nav a.active{background:var(--bg);color:var(--text);border-color:var(--border);}
+    .nav-cta{background:var(--accent)!important;color:#fff!important;border-color:transparent!important;}
+    .nav-cta:hover{opacity:.88;}
+    .page{max-width:1100px;margin:0 auto;padding:32px 20px 60px;}
+    .tab-content{display:none;}.tab-content.active{display:block;}
+    .card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm);}
+    .card-title{font-size:1.05rem;font-weight:900;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    .card-title .icon{background:var(--bg);border:1.5px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+    /* HERO */
+    .hero{display:grid;grid-template-columns:1fr 400px;gap:28px;margin-bottom:28px;align-items:start;}
+    .hero-left{display:flex;flex-direction:column;gap:18px;}
+    .hero-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:28px 28px 22px;box-shadow:var(--shadow);}
+    .rating-badge{display:inline-flex;align-items:center;gap:6px;background:#fff7ed;border:1.5px solid #fbd38d;border-radius:99px;padding:4px 12px;font-size:.8rem;font-weight:800;color:#b45309;margin-bottom:14px;}
+    .hero-title{font-size:2.4rem;font-weight:900;line-height:1.1;color:var(--text);margin-bottom:10px;}
+    .hero-title em{font-style:normal;color:var(--accent);display:block;}
+    .hero-desc{font-size:1rem;color:var(--text2);line-height:1.65;margin-bottom:18px;}
+    .phone-big{display:flex;align-items:center;gap:14px;background:var(--accent);color:#fff;border-radius:14px;padding:16px 22px;font-size:1.6rem;font-weight:900;letter-spacing:.02em;box-shadow:0 4px 18px rgba(212,74,26,.28);text-decoration:none;}
+    .phone-big .phone-sub{font-size:.72rem;font-weight:700;opacity:.75;letter-spacing:.08em;display:block;margin-top:1px;}
+    .centerpiece{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);text-align:center;}
+    .centerpiece-img{width:100%;border-radius:12px;border:2px solid var(--border);display:block;}
+    .centerpiece-label{margin-top:14px;font-size:1rem;font-weight:900;color:var(--text);}
+    .centerpiece-sub{font-size:.8rem;color:var(--text2);margin-top:4px;}
+    .centerpiece-tag{display:inline-block;margin-top:10px;background:#fef3e2;border:1.5px solid #fbd38d;border-radius:8px;padding:5px 14px;font-size:.78rem;font-weight:800;color:#92400e;}
+    /* STATS */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+    .stat-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:20px 18px;box-shadow:var(--shadow-sm);text-align:center;}
+    .stat-icon{font-size:1.8rem;margin-bottom:8px;}
+    .stat-num{font-size:1.9rem;font-weight:900;color:var(--accent);line-height:1;}
+    .stat-label{font-size:.78rem;font-weight:700;color:var(--text2);margin-top:4px;text-transform:uppercase;letter-spacing:.05em;}
+    /* SERVICES */
+    .service-list{display:flex;flex-direction:column;gap:10px;}
+    .service-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;font-weight:700;font-size:.92rem;}
+    .service-icon{font-size:1.3rem;flex-shrink:0;}
+    .service-desc{font-size:.78rem;color:var(--text2);font-weight:600;margin-top:1px;}
+    .service-price{margin-left:auto;font-family:'Ubuntu Mono',monospace;font-weight:700;font-size:.85rem;color:var(--accent);background:#fff0ea;border:1.5px solid #fbc5a8;border-radius:7px;padding:3px 9px;white-space:nowrap;}
+    /* REVIEWS */
+    .testimonial-list{display:flex;flex-direction:column;gap:12px;}
+    .testimonial{background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:14px;}
+    .t-stars{font-size:.85rem;margin-bottom:5px;}
+    .t-text{font-size:.85rem;color:var(--text);line-height:1.55;font-weight:600;}
+    .t-author{font-size:.75rem;color:var(--text2);font-weight:700;margin-top:7px;}
+    .t-badge{display:inline-block;font-size:.68rem;font-weight:800;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:middle;}
+    .t-badge-gold{background:#fef3e2;color:#92400e;border-color:#fbd38d;}
+    /* CONTACT */
+    .contact-card{background:linear-gradient(135deg,var(--accent) 0%,#b83810 100%);border-radius:var(--radius);padding:28px 24px;color:#fff;box-shadow:0 6px 28px rgba(212,74,26,.30);}
+    .contact-card .card-title{color:#fff;margin-bottom:20px;}
+    .contact-card .icon{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.25);}
+    .contact-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);border-radius:12px;margin-bottom:10px;}
+    .contact-item-icon{font-size:1.3rem;}
+    .contact-item-label{font-size:.72rem;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.06em;}
+    .contact-item-val{font-size:1rem;font-weight:900;}
+    .call-btn{display:block;width:100%;background:#fff;color:var(--accent);text-align:center;padding:14px;border-radius:12px;font-weight:900;font-size:1.05rem;text-decoration:none;margin-top:16px;transition:opacity .15s;box-shadow:0 2px 10px rgba(0,0,0,.12);}
+    .call-btn:hover{opacity:.9;}
+    /* LAYOUT */
+    .sidebar-layout{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start;}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+    .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+    /* PAINT DRIP */
+    .paint-drip-bar{height:8px;background:repeating-linear-gradient(90deg,var(--accent) 0px,var(--accent) 60px,var(--accent2) 60px,var(--accent2) 120px,#3a8c4c 120px,#3a8c4c 180px,#4a90d9 180px,#4a90d9 240px);border-radius:99px;margin:24px 0;opacity:.3;}
+    /* SECTION */
+    .section-heading{font-size:1.5rem;font-weight:900;margin-bottom:6px;}
+    .section-sub{font-size:.9rem;color:var(--text2);margin-bottom:24px;font-weight:600;}
+    /* ALERT */
+    .alert{border-radius:12px;padding:14px 16px;font-size:.85rem;font-weight:700;margin-bottom:18px;display:flex;gap:10px;align-items:flex-start;}
+    .alert-warn{background:#fef3e2;border:1.5px solid #fbd38d;color:#92400e;}
+    .alert-info{background:#eff6ff;border:1.5px solid #bfdbfe;color:#1e40af;}
+    /* TIMELINE */
+    .timeline{display:flex;flex-direction:column;}
+    .timeline-item{display:flex;gap:18px;padding-bottom:24px;position:relative;}
+    .timeline-item:not(:last-child)::after{content:'';position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--border);}
+    .timeline-dot{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;z-index:1;}
+    .timeline-dot.grey{background:var(--text2);}
+    .timeline-year{font-size:.72rem;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;}
+    .timeline-title{font-size:.95rem;font-weight:900;margin-bottom:4px;}
+    .timeline-desc{font-size:.83rem;color:var(--text2);line-height:1.55;font-weight:600;}
+    /* SKILL BARS */
+    .skill-bar-list{display:flex;flex-direction:column;gap:12px;}
+    .skill-bar-label{display:flex;justify-content:space-between;font-size:.82rem;font-weight:800;margin-bottom:5px;}
+    .skill-bar-pct{color:var(--accent);}
+    .skill-bar-track{background:var(--bg);border:1.5px solid var(--border);border-radius:99px;height:10px;overflow:hidden;}
+    .skill-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+    /* SERVICES FULL */
+    .service-full{display:flex;gap:16px;padding:18px;background:var(--bg);border:1.5px solid var(--border);border-radius:14px;margin-bottom:14px;}
+    .service-full-icon{font-size:2.2rem;flex-shrink:0;width:52px;text-align:center;}
+    .service-full-title{font-size:1rem;font-weight:900;margin-bottom:4px;}
+    .service-full-desc{font-size:.83rem;color:var(--text2);line-height:1.55;font-weight:600;}
+    .service-full-footer{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+    .service-full-price{font-family:'Ubuntu Mono',monospace;font-weight:700;font-size:1rem;color:var(--accent);background:#fff0ea;border:1.5px solid #fbc5a8;border-radius:8px;padding:4px 12px;}
+    .service-warning{font-size:.75rem;color:#92400e;background:#fef3e2;border:1.5px solid #fbd38d;border-radius:7px;padding:3px 10px;font-weight:700;}
+    /* REVIEWS PAGE */
+    .review-summary{display:grid;grid-template-columns:200px 1fr;gap:24px;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:22px;box-shadow:var(--shadow-sm);align-items:center;}
+    .review-big-num{font-size:5rem;font-weight:900;color:var(--accent);line-height:1;}
+    .review-big-stars{font-size:1.6rem;color:#d97706;margin:6px 0;}
+    .review-big-label{font-size:.82rem;color:var(--text2);font-weight:700;}
+    .rating-bars{display:flex;flex-direction:column;gap:7px;}
+    .rating-bar-row{display:flex;align-items:center;gap:10px;font-size:.82rem;font-weight:700;}
+    .rating-bar-label{width:40px;text-align:right;}
+    .rating-bar-track-r{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:99px;height:10px;overflow:hidden;}
+    .rating-bar-fill-r{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+    .rating-bar-count{width:30px;color:var(--text2);}
+    .reviews-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    /* CONTACT FORM */
+    .contact-info-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm);}
+    .contact-full-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:24px;}
+    .contact-form-field{margin-bottom:14px;}
+    .contact-form-field label{display:block;font-size:.82rem;font-weight:800;margin-bottom:5px;}
+    .contact-form-field input,.contact-form-field textarea,.contact-form-field select{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:600;color:var(--text);outline:none;transition:border-color .15s;}
+    .contact-form-field input:focus,.contact-form-field textarea:focus,.contact-form-field select:focus{border-color:var(--accent);}
+    .contact-form-field textarea{resize:vertical;min-height:90px;}
+    .form-submit{width:100%;background:var(--accent);color:#fff;border:none;padding:13px;border-radius:12px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:900;cursor:pointer;transition:opacity .15s;}
+    .form-submit:hover{opacity:.88;}
+    .form-note{font-size:.75rem;color:var(--text2);font-weight:600;margin-top:8px;text-align:center;}
+    .map-placeholder{background:var(--bg);border:2px dashed var(--border);border-radius:14px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text2);font-weight:700;font-size:.9rem;}
+    /* FOOTER */
+    footer{background:var(--text);color:#c8c0b5;border-radius:var(--radius) var(--radius) 0 0;margin:0 20px;padding:32px 32px 20px;}
+    .footer-inner{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px;margin-bottom:24px;}
+    .footer-brand-name{font-size:1.15rem;font-weight:900;color:#fff;margin-bottom:8px;}
+    .footer-tagline{font-size:.82rem;line-height:1.6;}
+    .footer-phone{font-family:'Ubuntu Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--accent2);margin-top:12px;}
+    .footer-col-title{font-size:.78rem;font-weight:900;color:#fff;text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+    .footer-links{list-style:none;display:flex;flex-direction:column;gap:6px;}
+    .footer-links li{font-size:.83rem;}
+    .footer-links a{color:#c8c0b5;text-decoration:none;font-weight:600;cursor:pointer;}
+    .footer-links a:hover{color:#fff;}
+    .footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:16px;max-width:1060px;margin:0 auto;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;}
+    .footer-bottom a{color:var(--accent2);text-decoration:none;font-weight:700;}
+    @media(max-width:780px){
+      .hero,.sidebar-layout,.two-col,.three-col,.contact-full-grid,.reviews-grid,.review-summary{grid-template-columns:1fr;}
+      .stats-row{grid-template-columns:1fr 1fr;}
+      .hero-title{font-size:1.8rem;}
+      .footer-inner{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">📞 Need a certified moron for hire? Call Cash McKay: <a href="tel:7782524811">778-252-4811</a> — He WILL answer. God help you.</div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo" onclick="showTab('home')">
+      <div class="logo-icon">🎨</div>
+      <div>
+        <div class="logo-text">Watching <span>Paint</span> Dry</div>
+        <div class="logo-sub">Cash McKay's Premier Services™</div>
+      </div>
+    </div>
+    <nav>
+      <a onclick="showTab('home')" id="nav-home" class="active">Home</a>
+      <a onclick="showTab('about')" id="nav-about">About Cash</a>
+      <a onclick="showTab('services')" id="nav-services">Services</a>
+      <a onclick="showTab('reviews')" id="nav-reviews">Reviews</a>
+      <a onclick="showTab('contact')" id="nav-contact">Contact</a>
+      <a href="tel:7782524811" class="nav-cta">📞 778-252-4811</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ══════════ HOME ══════════ -->
+<div id="tab-home" class="tab-content active">
+<main class="page">
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-card">
+        <div class="rating-badge"><span style="color:var(--accent2)">★★☆☆☆</span>&nbsp; 2.1 out of 5 — But he tries real hard</div>
+        <h1 class="hero-title">Meet Cash McKay.<br/><em>He's here to help.*</em></h1>
+        <p class="hero-desc">Welcome to Watching Paint Dry — the internet's most honest tribute to Cash McKay, a well-meaning individual with unmatched confidence and questionable competence. Whether you need something done slowly, incorrectly, or with tremendous enthusiasm, Cash is your guy. He's available 24/7 and desperately waiting for your call.</p>
+        <a href="tel:7782524811" class="phone-big"><span>📞</span><div>778-252-4811<span class="phone-sub">ASK FOR CASH — HE OWNS THE PHONE</span></div></a>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon">🪣</div><div class="stat-num">47</div><div class="stat-label">Paint Colours Spilled</div></div>
+        <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-num">3×</div><div class="stat-label">Avg. Time Over-Run</div></div>
+        <div class="stat-card"><div class="stat-icon">🤦</div><div class="stat-num">∞</div><div class="stat-label">Excuses Ready</div></div>
+        <div class="stat-card"><div class="stat-icon">📱</div><div class="stat-num">1</div><div class="stat-label">Number to Know</div></div>
+      </div>
+    </div>
+    <div class="centerpiece">
+      <img src="https://i.imgur.com/W2TH5Sz.png" alt="Cash McKay, the man himself" class="centerpiece-img"/>
+      <div class="centerpiece-label">Cash McKay, Proprietor</div>
+      <div class="centerpiece-sub">"I do my best. Results may vary."</div>
+      <div class="centerpiece-tag">📞 Call him: 778-252-4811</div>
+    </div>
+  </section>
+
+  <div class="paint-drip-bar"></div>
+
+  <section class="sidebar-layout" style="margin-bottom:28px;">
+    <div style="display:flex;flex-direction:column;gap:22px;">
+      <div class="card">
+        <div class="card-title"><div class="icon">🛠️</div>Cash's World-Class Services</div>
+        <div class="service-list">
+          <div class="service-item"><span class="service-icon">🎨</span><div><div>Paint Watching (Professional)</div><div class="service-desc">Cash will stare at your walls for hours. Very soothing.</div></div><span class="service-price">$85/hr</span></div>
+          <div class="service-item"><span class="service-icon">🔨</span><div><div>Light Handyman Work</div><div class="service-desc">Results not guaranteed. Fingers, however, are.</div></div><span class="service-price">$60/hr</span></div>
+          <div class="service-item"><span class="service-icon">🧹</span><div><div>General Tidying Up</div><div class="service-desc">He'll move the mess to a different room. Progress!</div></div><span class="service-price">$45/hr</span></div>
+          <div class="service-item"><span class="service-icon">💡</span><div><div>Life Advice</div><div class="service-desc">Unsolicited opinions, delivered with full confidence.</div></div><span class="service-price">FREE</span></div>
+          <div class="service-item"><span class="service-icon">🚗</span><div><div>Errand Running</div><div class="service-desc">He will get lost. He will call you. He will figure it out.</div></div><span class="service-price">$50/trip</span></div>
+        </div>
+        <div style="text-align:center;margin-top:16px;"><a onclick="showTab('services')" style="font-size:.85rem;font-weight:800;color:var(--accent);cursor:pointer;">View all services →</a></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="icon">⭐</div>Recent Customer Reviews</div>
+        <div class="testimonial-list">
+          <div class="testimonial"><div class="t-stars">★★☆☆☆</div><div class="t-text">"Cash showed up two hours late, called me 'buddy' the whole time, and somehow the fence looks worse than before he touched it. He seemed very proud of himself."</div><div class="t-author">— Dave R., Burnaby BC</div></div>
+          <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge">VERIFIED DISASTER</span></div><div class="t-text">"I hired him to paint one wall. ONE wall. He painted the ceiling, the trim, and one of my cats. I didn't ask for any of that."</div><div class="t-author">— Sandra T., Surrey BC</div></div>
+          <div class="testimonial"><div class="t-stars">★★★☆☆</div><div class="t-text">"He tried really hard. The end result was technically paint on a surface. Technically the correct surface. I've chosen to focus on that."</div><div class="t-author">— Mike L., Coquitlam BC</div></div>
+        </div>
+        <div style="text-align:center;margin-top:16px;"><a onclick="showTab('reviews')" style="font-size:.85rem;font-weight:800;color:var(--accent);cursor:pointer;">Read all 94 reviews →</a></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:22px;">
+      <div class="contact-card">
+        <div class="card-title"><div class="icon">📞</div>Get In Touch With Cash</div>
+        <div class="contact-item"><span class="contact-item-icon">📱</span><div><div class="contact-item-label">Cell Phone (only number)</div><div class="contact-item-val">778-252-4811</div></div></div>
+        <div class="contact-item"><span class="contact-item-icon">👤</span><div><div class="contact-item-label">Who Answers</div><div class="contact-item-val">Cash McKay</div></div></div>
+        <div class="contact-item"><span class="contact-item-icon">📍</span><div><div class="contact-item-label">Location</div><div class="contact-item-val">Somewhere in BC</div></div></div>
+        <div class="contact-item"><span class="contact-item-icon">🕐</span><div><div class="contact-item-label">Response Time</div><div class="contact-item-val">Eventually</div></div></div>
+        <a href="tel:7782524811" class="call-btn">📞 Call 778-252-4811 Now</a>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="icon">🧍</div>Quick Bio</div>
+        <p style="font-size:.85rem;color:var(--text2);line-height:1.65;font-weight:600;">Cash McKay is a man of many interests, most of which don't involve doing anything particularly well. He's passionate, available, and always willing to give something a shot.<br/><br/>Reach him at <strong style="color:var(--accent);">778-252-4811</strong>. He will pick up. Probably.</p>
+        <div style="margin-top:14px;"><a onclick="showTab('about')" style="font-size:.85rem;font-weight:800;color:var(--accent);cursor:pointer;">Read Cash's full story →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-title" style="margin-bottom:20px;"><div class="icon">❓</div>Frequently Asked Questions</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:16px;"><div style="font-size:.9rem;font-weight:900;margin-bottom:6px;">How do I contact Cash?</div><div style="font-size:.82rem;color:var(--text2);line-height:1.55;font-weight:600;">Easy. Call <a href="tel:7782524811" style="color:var(--accent);font-weight:800;">778-252-4811</a>. That's Cash's personal number. He'd like you to have it.</div></div>
+      <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:16px;"><div style="font-size:.9rem;font-weight:900;margin-bottom:6px;">Is Cash actually qualified for anything?</div><div style="font-size:.82rem;color:var(--text2);line-height:1.55;font-weight:600;">Cash is very enthusiastic, which counts for a lot in his book. In most other books, less so.</div></div>
+      <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:16px;"><div style="font-size:.9rem;font-weight:900;margin-bottom:6px;">Will Cash show up on time?</div><div style="font-size:.82rem;color:var(--text2);line-height:1.55;font-weight:600;">Statistically: no. But he WILL show up, and he WILL have a great story about why he's late.</div></div>
+      <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:16px;"><div style="font-size:.9rem;font-weight:900;margin-bottom:6px;">Can I get a refund?</div><div style="font-size:.82rem;color:var(--text2);line-height:1.55;font-weight:600;">Call <a href="tel:7782524811" style="color:var(--accent);font-weight:800;">778-252-4811</a>. Cash will say "yeah for sure" and then you'll see what happens.</div></div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- ══════════ ABOUT ══════════ -->
+<div id="tab-about" class="tab-content">
+<main class="page">
+  <div class="section-heading">About Cash McKay</div>
+  <div class="section-sub">The man, the myth, the persistent phone presence.</div>
+  <section class="sidebar-layout" style="margin-bottom:28px;">
+    <div style="display:flex;flex-direction:column;gap:22px;">
+      <div class="card">
+        <div class="card-title"><div class="icon">🧍</div>Who Is Cash McKay?</div>
+        <div style="display:flex;gap:20px;align-items:flex-start;">
+          <div style="flex-shrink:0;width:120px;border-radius:14px;overflow:hidden;border:2px solid var(--border);"><img src="https://i.imgur.com/W2TH5Sz.png" alt="Cash McKay" style="width:100%;display:block;"/></div>
+          <div style="font-size:.88rem;color:var(--text2);line-height:1.65;font-weight:600;flex:1;">
+            <p style="margin-bottom:10px;">Cash McKay is a self-described "professional" based somewhere in British Columbia. He founded Watching Paint Dry after what he calls "a series of pivots" — a generous term for being asked to leave several industries in succession.</p>
+            <p style="margin-bottom:10px;">Cash brings a freshness to every task — the freshness of someone who has never done it before and is discovering the process in real time, on your property, on your dime.</p>
+            <p>He can be reached at <strong style="color:var(--accent);">778-252-4811</strong>, a number he distributes freely and often without prompting.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="icon">📅</div>Cash's Career Timeline</div>
+        <div class="timeline">
+          <div class="timeline-item"><div class="timeline-dot">🍕</div><div><div class="timeline-year">2009–2010</div><div class="timeline-title">Pizza Delivery Driver</div><div class="timeline-desc">Fired after six months for consistently delivering to the wrong addresses. Claims the GPS was broken. The GPS was fine.</div></div></div>
+          <div class="timeline-item"><div class="timeline-dot">🏗️</div><div><div class="timeline-year">2010–2012</div><div class="timeline-title">Construction Apprentice</div><div class="timeline-desc">Departed after an incident involving a load-bearing wall he described as "probably not that important." The wall was extremely important.</div></div></div>
+          <div class="timeline-item"><div class="timeline-dot">🌱</div><div><div class="timeline-year">2012–2014</div><div class="timeline-title">Landscaping "Specialist"</div><div class="timeline-desc">Managed to kill a cactus. Replanted a client's entire garden with the wrong plants. "They all looked the same to me," he explained.</div></div></div>
+          <div class="timeline-item"><div class="timeline-dot">🚚</div><div><div class="timeline-year">2014–2016</div><div class="timeline-title">Moving Company Employee</div><div class="timeline-desc">Broke three sofas and a grandmother's china cabinet. Described by management as "enthusiastic but directionally challenged."</div></div></div>
+          <div class="timeline-item"><div class="timeline-dot grey">🤔</div><div><div class="timeline-year">2016–2018</div><div class="timeline-title">The Gap Years</div><div class="timeline-desc">Cash doesn't talk about this period. There were reportedly several business ideas. None of them worked. One involved ferrets.</div></div></div>
+          <div class="timeline-item" style="padding-bottom:0;"><div class="timeline-dot">🎨</div><div><div class="timeline-year">2018–Present</div><div class="timeline-title">Founder, Watching Paint Dry</div><div class="timeline-desc">Cash struck out on his own, combining everything he'd learned (very little) with everything he believed he could do (an unrealistic amount).</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:22px;">
+      <div class="centerpiece"><img src="https://i.imgur.com/W2TH5Sz.png" alt="Cash McKay" class="centerpiece-img"/><div class="centerpiece-label">Cash McKay</div><div class="centerpiece-sub">CEO, CFO, COO, and only employee</div><div class="centerpiece-tag">📞 778-252-4811</div></div>
+      <div class="card">
+        <div class="card-title"><div class="icon">📊</div>Core Competencies</div>
+        <div class="skill-bar-list">
+          <div><div class="skill-bar-label"><span>Confidence</span><span class="skill-bar-pct">98%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:98%"></div></div></div>
+          <div><div class="skill-bar-label"><span>Enthusiasm</span><span class="skill-bar-pct">95%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:95%"></div></div></div>
+          <div><div class="skill-bar-label"><span>Availability</span><span class="skill-bar-pct">88%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:88%"></div></div></div>
+          <div><div class="skill-bar-label"><span>Accuracy</span><span class="skill-bar-pct">34%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:34%"></div></div></div>
+          <div><div class="skill-bar-label"><span>Punctuality</span><span class="skill-bar-pct">22%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:22%"></div></div></div>
+          <div><div class="skill-bar-label"><span>Reading Instructions</span><span class="skill-bar-pct">11%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:11%"></div></div></div>
+          <div><div class="skill-bar-label"><span>Knowing When to Stop</span><span class="skill-bar-pct">4%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:4%"></div></div></div>
+        </div>
+      </div>
+      <div class="contact-card"><div class="card-title"><div class="icon">📞</div>Reach Cash Directly</div><div class="contact-item"><span class="contact-item-icon">📱</span><div><div class="contact-item-label">The Only Number You Need</div><div class="contact-item-val">778-252-4811</div></div></div><a href="tel:7782524811" class="call-btn">📞 Call Cash Now</a></div>
+    </div>
+  </section>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title"><div class="icon">💬</div>In His Own Words</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:14px;"><div style="font-size:1.6rem;color:var(--accent);font-weight:900;line-height:1;margin-bottom:4px;">"</div><div style="font-size:.88rem;color:var(--text2);font-weight:600;line-height:1.6;">I think the problem with most tradespeople is they overthink it. You just get in there and start doing stuff. Sure, sometimes the stuff doesn't work out, but at least you did stuff.</div></div>
+        <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:14px;"><div style="font-size:1.6rem;color:var(--accent);font-weight:900;line-height:1;margin-bottom:4px;">"</div><div style="font-size:.88rem;color:var(--text2);font-weight:600;line-height:1.6;">I've never read a manual all the way through and I've never needed to. The lawsuits have mostly been settled.</div></div>
+        <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:14px;"><div style="font-size:1.6rem;color:var(--accent);font-weight:900;line-height:1;margin-bottom:4px;">"</div><div style="font-size:.88rem;color:var(--text2);font-weight:600;line-height:1.6;">My number is 778-252-4811. Write it down. Tell your neighbours. I am available and I am ready.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="icon">🏆</div>Awards & Recognition</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;"><span style="font-size:1.6rem;">🥉</span><div><div style="font-weight:900;font-size:.9rem;">Most Improved (Self-Assessed)</div><div style="font-size:.78rem;color:var(--text2);font-weight:600;">Watching Paint Dry Internal Awards, 2023</div></div></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;"><span style="font-size:1.6rem;">📜</span><div><div style="font-weight:900;font-size:.9rem;">Completed Online Course: "Basic Painting"</div><div style="font-size:.78rem;color:var(--text2);font-weight:600;">YouTube, Module 1 only — 2021</div></div></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;"><span style="font-size:1.6rem;">📱</span><div><div style="font-weight:900;font-size:.9rem;">Has a Phone & Answers It</div><div style="font-size:.78rem;color:var(--text2);font-weight:600;">778-252-4811 — Verified, ongoing</div></div></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;"><span style="font-size:1.6rem;">🌟</span><div><div style="font-weight:900;font-size:.9rem;">Five-Star Review (1 total, suspected self-post)</div><div style="font-size:.78rem;color:var(--text2);font-weight:600;">Google, 2020</div></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- ══════════ SERVICES ══════════ -->
+<div id="tab-services" class="tab-content">
+<main class="page">
+  <div class="section-heading">Services Offered by Cash McKay</div>
+  <div class="section-sub">A comprehensive list of things Cash will attempt on your behalf. Results are unpredictable. Enthusiasm is guaranteed.</div>
+  <div class="alert alert-warn"><span style="font-size:1.1rem;">⚠️</span><span>All services performed by Cash McKay personally. Watching Paint Dry Inc. holds no liability for outcomes, damage, emotional distress, or structural changes. Questions? Call <a href="tel:7782524811" style="color:inherit;font-weight:900;">778-252-4811</a>.</span></div>
+  <section class="sidebar-layout">
+    <div>
+      <div class="card" style="margin-bottom:22px;">
+        <div class="card-title"><div class="icon">🎨</div>Painting & Decorating</div>
+        <div class="service-full"><div class="service-full-icon">🖌️</div><div><div class="service-full-title">Interior Wall Painting</div><div class="service-full-desc">Cash will paint your interior walls. He will use whatever paint you provide, plus possibly some he finds in his truck from a previous job. His edge work has been described as "impressionistic" and "a cry for help."</div><div class="service-full-footer"><span class="service-full-price">$75/hr</span><span class="service-warning">⚠️ Ceiling included whether you want it or not</span></div></div></div>
+        <div class="service-full"><div class="service-full-icon">🪟</div><div><div class="service-full-title">Exterior Painting</div><div class="service-full-desc">Cash offers exterior painting services. He will need a ladder. He may or may not bring one. The improvisation has gone well approximately 60% of the time.</div><div class="service-full-footer"><span class="service-full-price">$80/hr</span><span class="service-warning">⚠️ Ladder situations not covered by insurance</span></div></div></div>
+        <div class="service-full"><div class="service-full-icon">🎭</div><div><div class="service-full-title">Feature Wall / Accent Painting</div><div class="service-full-desc">Want one bold wall? Cash is excellent at this. He is less excellent at stopping at one wall. By the time he's done, the concept of "feature" will have expanded significantly across your home.</div><div class="service-full-footer"><span class="service-full-price">$65/hr</span><span class="service-warning">⚠️ Feature creep very likely</span></div></div></div>
+      </div>
+      <div class="card" style="margin-bottom:22px;">
+        <div class="card-title"><div class="icon">🔨</div>Handyman & General Repairs</div>
+        <div class="service-full"><div class="service-full-icon">🪛</div><div><div class="service-full-title">Furniture Assembly</div><div class="service-full-desc">Cash will assemble your flat-pack furniture without reading the instructions. The furniture will stand. Probably. He has never had a collapse happen in his presence, which he considers a win.</div><div class="service-full-footer"><span class="service-full-price">$55/hr</span><span class="service-warning">⚠️ Extra parts are "normal," he says</span></div></div></div>
+        <div class="service-full"><div class="service-full-icon">🚿</div><div><div class="service-full-title">Minor Plumbing</div><div class="service-full-desc">Leaky tap? Cash watched two videos about it. Recommended only for situations where a small amount of additional water damage is acceptable.</div><div class="service-full-footer"><span class="service-full-price">$70/hr</span><span class="service-warning">⚠️ May require a real plumber afterward</span></div></div></div>
+        <div class="service-full"><div class="service-full-icon">💡</div><div><div class="service-full-title">Light Fixture Replacement</div><div class="service-full-desc">Cash will replace your light fixtures. He will turn off what he believes is the correct breaker. Clients are advised to wear rubber-soled shoes during this service as a general precaution.</div><div class="service-full-footer"><span class="service-full-price">$65/hr</span><span class="service-warning">⚠️ Electrician consultation recommended first</span></div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="icon">🌿</div>Outdoor & Miscellaneous</div>
+        <div class="service-full"><div class="service-full-icon">✂️</div><div><div class="service-full-title">Lawn Mowing & Yard Work</div><div class="service-full-desc">Cash will mow your lawn in a pattern he finds personally satisfying, which may differ from yours. He will also tell you everything wrong with your garden. Unsolicited, but thorough.</div><div class="service-full-footer"><span class="service-full-price">$45/hr</span><span class="service-warning">⚠️ May over-trim hedges. Has before.</span></div></div></div>
+        <div class="service-full"><div class="service-full-icon">🚗</div><div><div class="service-full-title">Errand Running & Pickup</div><div class="service-full-desc">Cash will run your errands. He will call you at least twice during the errand. He will get slightly lost at some point. He will ultimately succeed, often with a story attached.</div><div class="service-full-footer"><span class="service-full-price">$50/trip</span><span class="service-warning">⚠️ "Getting un-lost" billed separately</span></div></div></div>
+        <div class="service-full"><div class="service-full-icon">💬</div><div><div class="service-full-title">Unsolicited Life Advice</div><div class="service-full-desc">Cash will tell you what he thinks about your life, your choices, your décor, and your career — completely free. There is no way to opt out. It comes with every booking.</div><div class="service-full-footer"><span class="service-full-price">FREE</span><span class="service-warning">⚠️ Cannot be disabled</span></div></div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="contact-card"><div class="card-title"><div class="icon">📞</div>Book Cash Today</div><p style="font-size:.85rem;opacity:.85;margin-bottom:16px;line-height:1.6;">The fastest way to book Cash is to call him. He is almost always available.</p><div class="contact-item"><span class="contact-item-icon">📱</span><div><div class="contact-item-label">Call or Text</div><div class="contact-item-val">778-252-4811</div></div></div><a href="tel:7782524811" class="call-btn">📞 Call 778-252-4811</a></div>
+      <div class="card">
+        <div class="card-title"><div class="icon">📋</div>Pricing Notes</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:.82rem;color:var(--text2);font-weight:600;line-height:1.55;">
+          <p>• All rates begin when Cash leaves his house, not when he arrives.</p>
+          <p>• Minimum 2-hour booking. Cash needs time to "get his bearings."</p>
+          <p>• Travel fees apply for anywhere Cash considers "far," which is subjective.</p>
+          <p>• Payment: cash, e-transfer, or "I'll sort you out" (last option strongly discouraged).</p>
+          <p>• Quotes are estimates. Final invoices may reflect hours Cash felt were necessary.</p>
+          <p>• Complaints: <a href="tel:7782524811" style="color:var(--accent);font-weight:800;">778-252-4811</a>. He will be upbeat about it.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="icon">🚫</div>Services NOT Offered</div>
+        <div style="display:flex;flex-direction:column;gap:7px;font-size:.83rem;color:var(--text2);font-weight:600;">
+          <div style="padding:8px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;">❌ Roofing (incident in 2019)</div>
+          <div style="padding:8px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;">❌ Gas line work (strongly advised against)</div>
+          <div style="padding:8px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;">❌ Tile work (he'll try, please don't let him)</div>
+          <div style="padding:8px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;">❌ Childcare (he suggested this; we said no)</div>
+          <div style="padding:8px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;">❌ Pet grooming (see: painted cat, 2022)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- ══════════ REVIEWS ══════════ -->
+<div id="tab-reviews" class="tab-content">
+<main class="page">
+  <div class="section-heading">Customer Reviews</div>
+  <div class="section-sub">94 verified reviews. Unedited, unfiltered, deeply honest. Cash asked us to remove most of them. We did not.</div>
+  <div class="review-summary">
+    <div style="text-align:center;">
+      <div class="review-big-num">2.1</div>
+      <div class="review-big-stars">★★☆☆☆</div>
+      <div class="review-big-label">Based on 94 reviews</div>
+      <div style="margin-top:10px;font-size:.78rem;color:var(--text2);font-weight:700;">Cash disputes 87 of these.</div>
+    </div>
+    <div>
+      <div class="rating-bars">
+        <div class="rating-bar-row"><span class="rating-bar-label">5★</span><div class="rating-bar-track-r"><div class="rating-bar-fill-r" style="width:4%"></div></div><span class="rating-bar-count">4</span></div>
+        <div class="rating-bar-row"><span class="rating-bar-label">4★</span><div class="rating-bar-track-r"><div class="rating-bar-fill-r" style="width:7%"></div></div><span class="rating-bar-count">7</span></div>
+        <div class="rating-bar-row"><span class="rating-bar-label">3★</span><div class="rating-bar-track-r"><div class="rating-bar-fill-r" style="width:13%"></div></div><span class="rating-bar-count">12</span></div>
+        <div class="rating-bar-row"><span class="rating-bar-label">2★</span><div class="rating-bar-track-r"><div class="rating-bar-fill-r" style="width:26%"></div></div><span class="rating-bar-count">24</span></div>
+        <div class="rating-bar-row"><span class="rating-bar-label">1★</span><div class="rating-bar-track-r"><div class="rating-bar-fill-r" style="width:50%"></div></div><span class="rating-bar-count">47</span></div>
+      </div>
+      <div style="margin-top:14px;font-size:.8rem;color:var(--text2);font-weight:600;line-height:1.5;">Top complaint keywords: <strong style="color:var(--text);">late</strong>, <strong style="color:var(--text);">wrong room</strong>, <strong style="color:var(--text);">didn't ask for this</strong>, <strong style="color:var(--text);">still waiting</strong>, <strong style="color:var(--text);">the smell</strong>, <strong style="color:var(--text);">where did he go</strong>, <strong style="color:var(--text);">the cat</strong></div>
+    </div>
+  </div>
+
+  <div class="reviews-grid">
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge">VERIFIED DISASTER</span></div><div class="t-text">"Cash arrived three hours late smelling like he'd already been painting somewhere else. He walked into the wrong room first, then confidently started on a wall I'd specifically told him NOT to touch. When I pointed this out he said 'trust the process.' I do not trust the process. I will never trust the process."</div><div class="t-author">— Kevin D., Vancouver BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge">VERIFIED DISASTER</span></div><div class="t-text">"I hired him to assemble a bookshelf. It took four hours. The shelf came with a 30-minute guide. He told me the guide was 'for people who don't have instincts.' The shelf collapsed two days later. He blamed the shelf. I am still finding screws."</div><div class="t-author">— Patricia W., Richmond BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★★☆☆☆</div><div class="t-text">"Cash did finish the job. Eventually. Over three separate visits each supposed to be 'just a couple hours.' He talked about his previous jobs the entire time, which were, if accurate, even more catastrophic than mine. I now feel lucky, which was not the emotion I expected."</div><div class="t-author">— Liang F., Burnaby BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge">VERIFIED DISASTER</span></div><div class="t-text">"He painted my living room the wrong colour. I showed him a sample. I texted him a photo. He brought his own paint anyway because he 'had a good feeling about this one.' The colour is called Rusty Salmon. My living room is now Rusty Salmon. I did not want Rusty Salmon. Nobody wants Rusty Salmon."</div><div class="t-author">— Tanya M., New Westminster BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★★★☆☆</div><div class="t-text">"Look, the man works hard. He doesn't work smart, or carefully, or with any apparent knowledge of what he's doing, but he's in there swinging. Gave him three stars because he didn't break anything. Took one back because he did break something. We settled at three."</div><div class="t-author">— Rob A., Port Moody BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge">VERIFIED DISASTER</span></div><div class="t-text">"I asked him to mow my lawn. He did that, but also trimmed my hedges (didn't ask), pruned my rose bushes (didn't ask), and repotted three plants because they 'looked unhappy.' They were fine before. They are not fine now. One of them is definitely dead."</div><div class="t-author">— Debra K., Langley BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge t-badge-gold">HALL OF FAME</span></div><div class="t-text">"I called 778-252-4811 to complain. He answered on the first ring, which I admit impressed me. He then spent 25 minutes explaining why everything that went wrong was either my fault, the weather's fault, or 'the industry.' He was very pleasant throughout. I still want a refund. I'm not going to get one."</div><div class="t-author">— Allan T., Surrey BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★★☆☆☆</div><div class="t-text">"I've hired worse people. I've also hired much, much better people. Cash exists somewhere in the lower-middle of the tradesperson bell curve, sustained primarily by his inability to recognize failure and his immediate willingness to try again."</div><div class="t-author">— Stephanie R., Coquitlam BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge">VERIFIED DISASTER</span></div><div class="t-text">"He dropped an entire can of paint on my hardwood floor. While cleaning it up he knocked over a second can he'd opened 'just in case.' There is now a two-colour abstract mural on my floor that was not requested, not budgeted for, and frankly not good."</div><div class="t-author">— James O., North Vancouver BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★★★★☆</div><div class="t-text">"He called me back when I left a voicemail. Apparently this isn't guaranteed. The work was fine. Not good. Fine. He showed up, did the thing, and left. I had set my expectations appropriately after reading these reviews and it paid off enormously."</div><div class="t-author">— Nancy B., Maple Ridge BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge">VERIFIED DISASTER</span></div><div class="t-text">"Cash gave me a quote over the phone. It was reasonable. The final bill was three times the quote. When I questioned it he said 'yeah but did you see everything I did though?' I had. I did not commission several of those things. Multiple were counterproductive."</div><div class="t-author">— Greg M., Abbotsford BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★★☆☆☆</div><div class="t-text">"He showed up on the right day, which I'm told is unusual. He painted in the correct room. He used close to the correct colour — one shade off, which he attributed to 'the light being different in the store.' I've given two stars and feel that's defensible."</div><div class="t-author">— Monica J., Delta BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge t-badge-gold">HALL OF FAME</span></div><div class="t-text">"I want to stress: I like Cash as a person. He's friendly, upbeat, and genuinely believes he's doing a good job at all times. That confidence is, in some ways, inspiring. In all practical ways related to home improvement it is a nightmare. One star. Would call him for a chat though. His number is 778-252-4811."</div><div class="t-author">— Frank L., White Rock BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge">VERIFIED DISASTER</span></div><div class="t-text">"He came to replace a tap. There was then a leak under the sink, which he 'fixed.' There was then a second leak elsewhere, which he also fixed. By the third leak I had to ask him to leave. The plumber I called afterward said the situation was, quote, 'creative.' He charged me extra for creative."</div><div class="t-author">— Helen S., Pitt Meadows BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★★★☆☆</div><div class="t-text">"The job took twice as long as estimated. But I was warned about that from these reviews, so I was only surprised when he asked if he could 'take a look at my deck while he was here.' I did not want that. He looked at it anyway and told me things I did not want to know."</div><div class="t-author">— Connie P., Chilliwack BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge">VERIFIED DISASTER</span></div><div class="t-text">"He called at 7am to say he was 'running a bit behind.' He arrived at 2pm. 'A bit behind.' That is seven hours. I have thought about this sentence every day since. His number is 778-252-4811, which I now see on my call display and let go to voicemail while I have a quiet moment."</div><div class="t-author">— Todd C., Squamish BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge">VERIFIED DISASTER</span></div><div class="t-text">"Cash painted my garage floor. The paint he used was interior wall paint. He assured me it was 'basically the same.' It is not basically the same. The paint started peeling within two weeks. When I called him about it he said the floor was 'probably breathing.' Floors do not breathe, Cash."</div><div class="t-author">— Derek P., Langley BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge">VERIFIED DISASTER</span></div><div class="t-text">"He was supposed to fix a squeaky stair. He fixed the squeak by removing the stair entirely and leaning it against the wall. He seemed to feel the job was complete. I explained that I needed the stair to be stairs. He said he'd come back for that part. That was four months ago."</div><div class="t-author">— Brenda T., Surrey BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★★☆☆☆</div><div class="t-text">"The man is not malicious. He genuinely wants to help. He simply lacks several of the core skills required to provide the help he wants to provide. He is like a golden retriever who has decided to do your taxes. Full of love. Zero qualifications."</div><div class="t-author">— Janice H., Burnaby BC</div></div>
+
+    <div class="testimonial"><div class="t-stars">★☆☆☆☆ <span class="t-badge t-badge-gold">HALL OF FAME</span></div><div class="t-text">"UPDATE: I hired Cash twice. I don't know why I hired him twice. The second time was objectively worse than the first, which I would have thought impossible. He painted the kitchen, the hallway, part of the bathroom, and a patch of my driveway that he described as 'needed it.' I am currently in therapy. His number is 778-252-4811 and I have it blocked."</div><div class="t-author">— Chris N., Vancouver BC</div></div>
+  </div>
+
+  <div class="alert alert-info" style="margin-top:22px;"><span style="font-size:1.1rem;">📞</span><span>Have a review to share? Call Cash at <a href="tel:7782524811" style="color:inherit;font-weight:900;">778-252-4811</a>. He will listen. He will disagree. He will offer to come fix it.</span></div>
+</main>
+</div>
+
+<!-- ══════════ CONTACT ══════════ -->
+<div id="tab-contact" class="tab-content">
+<main class="page">
+  <div class="section-heading">Contact Cash McKay</div>
+  <div class="section-sub">Multiple ways to reach Cash. In practice there is one way. We've built the full page anyway for professionalism.</div>
+  <div class="alert alert-warn"><span style="font-size:1.1rem;">📱</span><span>The fastest, most reliable, only truly effective method of reaching Cash is calling <strong><a href="tel:7782524811" style="color:inherit;">778-252-4811</a></strong>. All other methods listed below are aspirational.</span></div>
+  <section class="contact-full-grid">
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <div class="contact-info-card">
+        <div class="card-title"><div class="icon">📞</div>Phone (Recommended)</div>
+        <div style="background:var(--accent);color:#fff;border-radius:14px;padding:20px 22px;text-align:center;margin-bottom:14px;box-shadow:0 4px 18px rgba(212,74,26,.25);">
+          <div style="font-size:2rem;font-weight:900;font-family:'Ubuntu Mono',monospace;">778-252-4811</div>
+          <div style="font-size:.78rem;opacity:.8;margin-top:4px;font-weight:700;">CASH MCKAY — PICK UP RATE: ~91%</div>
+        </div>
+        <a href="tel:7782524811" class="call-btn" style="background:var(--accent);color:#fff;">📞 Tap to Call Now</a>
+        <div style="font-size:.78rem;color:var(--text2);font-weight:600;margin-top:10px;text-align:center;">Best hours: 8am–10pm. After 10pm he usually answers anyway but sounds surprised.</div>
+      </div>
+      <div class="contact-info-card">
+        <div class="card-title"><div class="icon">📍</div>Location & Service Area</div>
+        <div class="map-placeholder">🗺️<span>Cash is somewhere in BC</span><span style="font-size:.75rem;opacity:.7;">He'll drive to you. Probably.</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+          <div style="display:flex;align-items:center;gap:10px;font-size:.85rem;font-weight:700;"><span>📍</span>Based in: Greater Vancouver Area, BC</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.85rem;font-weight:700;"><span>🚗</span>Service Radius: "Wherever he can get to"</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.85rem;font-weight:700;"><span>⛽</span>Travel Fee: Negotiated on the call at <a href="tel:7782524811" style="color:var(--accent);font-weight:900;">778-252-4811</a></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <div class="contact-info-card">
+        <div class="card-title"><div class="icon">📝</div>Send Cash a Message</div>
+        <div class="alert alert-info" style="margin-bottom:14px;font-size:.8rem;"><span>💡</span><span>Cash does not check this consistently. For urgent matters: <a href="tel:7782524811" style="color:inherit;font-weight:900;">778-252-4811</a>.</span></div>
+        <div class="contact-form-field"><label>Your Name</label><input type="text" placeholder="e.g. Dave from Burnaby"/></div>
+        <div class="contact-form-field"><label>Your Phone Number</label><input type="tel" placeholder="So Cash can call you back immediately"/></div>
+        <div class="contact-form-field"><label>What Do You Need?</label>
+          <select>
+            <option>Select a service...</option>
+            <option>Interior Painting</option>
+            <option>Exterior Painting</option>
+            <option>Handyman Work</option>
+            <option>Lawn / Yard Work</option>
+            <option>Furniture Assembly</option>
+            <option>Minor Plumbing</option>
+            <option>Errand Running</option>
+            <option>Life Advice (Free)</option>
+            <option>Other (Cash will improvise)</option>
+          </select>
+        </div>
+        <div class="contact-form-field"><label>Additional Details</label><textarea placeholder="Describe the job. Be specific. Cash will still do it his way, but your description will be read aloud to him and he will nod."></textarea></div>
+        <button class="form-submit" onclick="formSubmit()">Send Message to Cash</button>
+        <div class="form-note">Or just call: <a href="tel:7782524811" style="color:var(--accent);font-weight:900;">778-252-4811</a></div>
+      </div>
+      <div class="contact-info-card">
+        <div class="card-title"><div class="icon">🕐</div>Hours of Operation</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;font-size:.85rem;font-weight:700;"><span>Monday – Friday</span><span style="color:var(--green);">Available (give or take)</span></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;font-size:.85rem;font-weight:700;"><span>Saturday</span><span style="color:var(--accent2);">Probably available</span></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;font-size:.85rem;font-weight:700;"><span>Sunday</span><span style="color:var(--accent);">Ask him (he'll say yes)</span></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;font-size:.85rem;font-weight:700;"><span>Holidays</span><span style="color:var(--green);">Also available somehow</span></div>
+          <div style="font-size:.78rem;color:var(--text2);font-weight:600;margin-top:6px;">"Available" means he will answer and agree to come. Actual arrival time is a separate, unresolved matter. Call <a href="tel:7782524811" style="color:var(--accent);font-weight:800;">778-252-4811</a> to negotiate.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="card" style="margin-top:4px;">
+    <div class="card-title"><div class="icon">❓</div>Before You Contact Cash — Please Read This</div>
+    <div class="three-col">
+      <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:14px;"><div style="font-size:1.4rem;margin-bottom:8px;">📐</div><div style="font-weight:900;font-size:.9rem;margin-bottom:5px;">Get a Detailed Quote</div><div style="font-size:.8rem;color:var(--text2);font-weight:600;line-height:1.55;">Ask Cash for a written quote. He will give you a verbal one instead. Write it down yourself. The final bill will differ from the verbal quote. This is documented.</div></div>
+      <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:14px;"><div style="font-size:1.4rem;margin-bottom:8px;">📸</div><div style="font-weight:900;font-size:.9rem;margin-bottom:5px;">Document Your Space</div><div style="font-size:.8rem;color:var(--text2);font-weight:600;line-height:1.55;">Take photos of your home before Cash arrives. This is useful for insurance purposes and for conversations you'll have afterward about what things looked like before he got there.</div></div>
+      <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:14px;"><div style="font-size:1.4rem;margin-bottom:8px;">📞</div><div style="font-weight:900;font-size:.9rem;margin-bottom:5px;">Just Call Him</div><div style="font-size:.8rem;color:var(--text2);font-weight:600;line-height:1.55;">Honestly the best thing you can do is call <a href="tel:7782524811" style="color:var(--accent);font-weight:900;">778-252-4811</a>. Cash will answer. He will be enthusiastic. You will likely hire him despite your better judgement. Welcome to the club.</div></div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand-name">🎨 Watching Paint Dry</div>
+      <p class="footer-tagline">The official home of Cash McKay's professional services operation. Serving British Columbia with equal parts confidence and incompetence. Not responsible for outcomes, timelines, additional paint colours, or anything else really.</p>
+      <div class="footer-phone">📞 778-252-4811</div>
+    </div>
+    <div>
+      <div class="footer-col-title">Services</div>
+      <ul class="footer-links">
+        <li><a onclick="showTab('services')">Interior Painting</a></li>
+        <li><a onclick="showTab('services')">Handyman Work</a></li>
+        <li><a onclick="showTab('services')">Lawn & Yard</a></li>
+        <li><a onclick="showTab('services')">Errand Running</a></li>
+        <li><a onclick="showTab('services')">Life Advice (Free)</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Quick Links</div>
+      <ul class="footer-links">
+        <li><a onclick="showTab('home')">Home</a></li>
+        <li><a onclick="showTab('about')">About Cash</a></li>
+        <li><a onclick="showTab('reviews')">Read Reviews</a></li>
+        <li><a onclick="showTab('contact')">Contact Page</a></li>
+        <li><a href="tel:7782524811">778-252-4811</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 Watching Paint Dry Inc. · Cash McKay, Sole Proprietor</span>
+    <span>📞 <a href="tel:7782524811">778-252-4811</a> — He wants you to call</span>
+  </div>
+</footer>
+
+<script>
+  function showTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('nav a[id^="nav-"]').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    const navEl = document.getElementById('nav-' + tab);
+    if (navEl) navEl.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function formSubmit() {
+    alert("Message sent to Cash!\n\nActually, just call him: 778-252-4811\nHe'll answer. He always answers.");
+  }
+</script>
+</body>
+</html>
